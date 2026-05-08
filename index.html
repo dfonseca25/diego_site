@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nutrition Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --dark: #1A1A1A;
+    --accent: #D4A853;
+    --med: #2E7D5E;
+    --carn: #8B2E2E;
+    --vegan: #4A7C3F;
+    --keto: #2E4A7C;
+    --carnivore-text: #5C1515;
+    --text-muted: #6B6560;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  #hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: linear-gradient(160deg, #0d0d0d 0%, #1a1208 50%, #0a1a10 100%);
+    position: relative;
+    padding: 2rem;
+  }
+  #hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 40%, rgba(212,168,83,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 60%, rgba(46,125,94,0.08) 0%, transparent 60%);
+  }
+  .hero-eyebrow {
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 700;
+    line-height: 1.05;
+    position: relative;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-sub {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.6);
+    max-width: 520px;
+    line-height: 1.7;
+    position: relative;
+    margin-bottom: 3rem;
+  }
+  .scroll-hint {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .scroll-arrow {
+    width: 24px;
+    height: 24px;
+    border-right: 1px solid rgba(255,255,255,0.3);
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    transform: rotate(45deg);
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: rotate(45deg) translateY(0); }
+    50% { transform: rotate(45deg) translateY(6px); }
+  }
+
+  /* INTRO SECTION */
+  #intro {
+    background: var(--cream);
+    color: var(--dark);
+    padding: 8rem 2rem;
+  }
+  .intro-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+  @media(max-width:720px){.intro-grid{grid-template-columns:1fr;gap:3rem;}}
+  .intro-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .intro-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+  }
+  .intro-body {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #444;
+  }
+  .macro-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .macro-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+  }
+  .macro-card .icon { font-size: 1.8rem; margin-bottom: 0.75rem; }
+  .macro-card h3 { font-size: 1rem; font-weight: 500; margin-bottom: 0.5rem; }
+  .macro-card p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+  .macro-card.full { grid-column: 1/-1; }
+  .stat-row {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--dark);
+  }
+  .stat-label { font-size: 0.8rem; color: var(--text-muted); letter-spacing: 0.05em; }
+
+  /* DATA VIZ BAR CHART */
+  #dataset-section {
+    background: #111;
+    padding: 7rem 2rem;
+  }
+  .section-inner { max-width: 1000px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .section-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+  .section-sub {
+    color: rgba(255,255,255,0.5);
+    font-size: 1rem;
+    max-width: 600px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+  }
+  .chart-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .chart-tab {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.5);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .chart-tab.active, .chart-tab:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+  #chart-container { position: relative; width: 100%; height: 340px; }
+
+  /* SCROLLYTELLING DIETS */
+  #diets { background: #0d0d0d; }
+  .diet-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,13,13,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 0;
+  }
+  .diet-nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    padding: 0 2rem;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .diet-nav-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.4);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    padding: 1.1rem 1.3rem;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .diet-nav-btn.active { color: #fff; border-bottom-color: var(--accent); }
+  .diet-nav-btn:hover { color: rgba(255,255,255,0.8); }
+
+  .diet-panel {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 6rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .diet-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    background-size: 40px 40px;
+    background-image: linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),
+                      linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);
+  }
+  .diet-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    position: relative;
+  }
+  @media(max-width:720px){.diet-inner{grid-template-columns:1fr;gap:3rem;}}
+  .diet-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 8rem;
+    font-weight: 700;
+    opacity: 0.06;
+    position: absolute;
+    top: -2rem;
+    right: 0;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .diet-badge {
+    display: inline-block;
+    padding: 0.3rem 0.9rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .diet-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 1.25rem;
+  }
+  .diet-desc {
+    font-size: 1.05rem;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+  .diet-pillars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .pillar {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.7);
+  }
+  .pillar-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-top: 0.5rem;
+    flex-shrink: 0;
+  }
+  .macro-ring-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .macro-ring-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+  .macro-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: 100%;
+    max-width: 260px;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+  }
+  .legend-left { display: flex; align-items: center; gap: 8px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .legend-pct { font-weight: 500; }
+  .sample-foods {
+    margin-top: 1.5rem;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    max-width: 260px;
+    width: 100%;
+  }
+  .sample-foods h4 { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 0.75rem; }
+  .food-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.07);
+    border-radius: 6px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.8rem;
+    margin: 0.2rem;
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* Mediterranean colors */
+  .med-badge { background: rgba(46,125,94,0.15); color: #6ECFA3; }
+  .med-dot { background: #2E7D5E; }
+  .med-pillar-dot { background: #2E7D5E; }
+
+  /* Carnivore */
+  .carn-badge { background: rgba(139,46,46,0.2); color: #E88888; }
+  .carn-dot { background: #8B2E2E; }
+
+  /* Vegan */
+  .vegan-badge { background: rgba(74,124,63,0.15); color: #8BC87E; }
+  .vegan-dot { background: #4A7C3F; }
+
+  /* Keto */
+  .keto-badge { background: rgba(46,74,124,0.2); color: #7EA4E8; }
+  .keto-dot { background: #2E4A7C; }
+
+  /* MEAL GENERATOR */
+  #generator {
+    background: var(--cream);
+    color: var(--dark);
+    padding: 8rem 2rem;
+  }
+  .gen-inner { max-width: 900px; margin: 0 auto; }
+  .gen-header { text-align: center; margin-bottom: 4rem; }
+  .gen-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .gen-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--dark);
+    margin-bottom: 1rem;
+  }
+  .gen-sub { color: #666; font-size: 1rem; max-width: 500px; margin: 0 auto; line-height: 1.7; }
+  .gen-controls {
+    background: #fff;
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.08);
+    margin-bottom: 2.5rem;
+  }
+  .gen-controls h3 { font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 1.5rem; }
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .control-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--dark);
+  }
+  .control-group label span {
+    float: right;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .control-group input[type=range] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 4px;
+  }
+  .control-group input[type=number] {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1.5px solid #e0d9ce;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    background: #faf8f4;
+    transition: border-color 0.2s;
+  }
+  .control-group input[type=number]:focus { outline: none; border-color: var(--accent); }
+  .macro-split {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: #faf8f4;
+    border-radius: 14px;
+  }
+  .split-item { text-align: center; }
+  .split-item .pct-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--dark);
+  }
+  .split-item .pct-label { font-size: 0.8rem; color: var(--text-muted); }
+  .split-item .pct-g { font-size: 0.85rem; color: #888; margin-top: 0.25rem; }
+  .gen-btn {
+    display: block;
+    width: 100%;
+    padding: 1rem;
+    background: var(--dark);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+  .gen-btn:hover { background: #2a2a2a; transform: translateY(-1px); }
+  .gen-btn:active { transform: translateY(0); }
+  .meals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 0;
+  }
+  .meal-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.07);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.4s, transform 0.4s;
+  }
+  .meal-card.visible { opacity: 1; transform: translateY(0); }
+  .meal-card-label { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem; }
+  .meal-card h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 1.25rem; line-height: 1.3; }
+  .meal-nutrients {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+  .nutrient-pill {
+    background: #f5f1e8;
+    border-radius: 8px;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.8rem;
+  }
+  .nutrient-pill .n-label { color: var(--text-muted); font-size: 0.72rem; display: block; }
+  .nutrient-pill .n-val { font-weight: 600; color: var(--dark); }
+  .meal-ingredients { font-size: 0.85rem; color: var(--text-muted); line-height: 1.7; border-top: 1px solid #f0ebe0; padding-top: 1rem; }
+  .meal-ingredients strong { color: var(--dark); font-weight: 500; display: block; margin-bottom: 0.3rem; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  .no-results {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+    display: none;
+  }
+
+  /* FOOTER */
+  footer {
+    background: #0d0d0d;
+    color: rgba(255,255,255,0.3);
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.8rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  /* CHAMPIONS */
+  #champions {
+    background: #0a0a0a;
+    padding: 0 2rem 7rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .champ-inner { max-width: 1000px; margin: 0 auto; padding-top: 5rem; }
+  .champ-header { margin-bottom: 3rem; }
+  .champ-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+  }
+  .champ-card {
+    border-radius: 18px;
+    padding: 2rem 1.75rem;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: transform 0.25s ease;
+  }
+  .champ-card:hover { transform: translateY(-4px); }
+  .champ-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: 18px;
+  }
+  .champ-card:hover::before { opacity: 1; }
+  .champ-card.cal { background: rgba(212,168,83,0.07); border: 1px solid rgba(212,168,83,0.2); }
+  .champ-card.cal::before { background: radial-gradient(ellipse at 50% 0%, rgba(212,168,83,0.12), transparent 70%); }
+  .champ-card.prot { background: rgba(126,164,232,0.07); border: 1px solid rgba(126,164,232,0.2); }
+  .champ-card.prot::before { background: radial-gradient(ellipse at 50% 0%, rgba(126,164,232,0.12), transparent 70%); }
+  .champ-card.carb { background: rgba(139,200,126,0.07); border: 1px solid rgba(139,200,126,0.2); }
+  .champ-card.carb::before { background: radial-gradient(ellipse at 50% 0%, rgba(139,200,126,0.12), transparent 70%); }
+  .champ-card.fat { background: rgba(232,136,136,0.07); border: 1px solid rgba(232,136,136,0.2); }
+  .champ-card.fat::before { background: radial-gradient(ellipse at 50% 0%, rgba(232,136,136,0.12), transparent 70%); }
+  .champ-trophy {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .champ-metric-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+  .champ-card.cal .champ-metric-label { color: #D4A853; }
+  .champ-card.prot .champ-metric-label { color: #7EA4E8; }
+  .champ-card.carb .champ-metric-label { color: #8BC87E; }
+  .champ-card.fat .champ-metric-label { color: #E88888; }
+  .champ-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+    color: #fff;
+  }
+  .champ-unit {
+    font-size: 1rem;
+    font-weight: 400;
+    opacity: 0.5;
+    margin-left: 2px;
+  }
+  .champ-food-name {
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+    margin: 0.75rem 0 0.3rem;
+    line-height: 1.3;
+  }
+  .champ-category {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.4;
+  }
+  .champ-bar-wrap {
+    margin-top: 1.25rem;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    height: 4px;
+    overflow: hidden;
+  }
+  .champ-bar {
+    height: 100%;
+    border-radius: 4px;
+    width: 0%;
+    transition: width 1.2s cubic-bezier(0.16,1,0.3,1);
+  }
+  .champ-card.cal .champ-bar { background: #D4A853; }
+  .champ-card.prot .champ-bar { background: #7EA4E8; }
+  .champ-card.carb .champ-bar { background: #8BC87E; }
+  .champ-card.fat .champ-bar { background: #E88888; }
+  .champ-also {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.3);
+    line-height: 1.5;
+  }
+  .champ-also strong { color: rgba(255,255,255,0.5); font-weight: 500; display: block; margin-bottom: 0.2rem; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* Fade-in on scroll */
+  .fade-up { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fade-up.in { opacity: 1; transform: translateY(0); }
+  /* BUILD YOUR PLATE */
+  #plate-builder {
+    background: #111;
+    padding: 7rem 2rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .pb-inner { max-width: 1100px; margin: 0 auto; }
+  .pb-header { text-align: center; margin-bottom: 4rem; }
+  .pb-eyebrow {
+    font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1rem;
+  }
+  .pb-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    font-weight: 700; line-height: 1.1; color: #fff; margin-bottom: 1rem;
+  }
+  .pb-sub { color: rgba(255,255,255,0.5); font-size: 1rem; max-width: 560px; margin: 0 auto; line-height: 1.7; }
+
+  .pb-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media(max-width: 800px) { .pb-layout { grid-template-columns: 1fr; } }
+
+  /* Left panel */
+  .pb-left { display: flex; flex-direction: column; gap: 1rem; }
+  .pb-search-wrap {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px; padding: 0 1rem;
+    transition: border-color 0.2s;
+  }
+  .pb-search-wrap:focus-within { border-color: var(--accent); }
+  .pb-search-icon { color: rgba(255,255,255,0.4); font-size: 1.2rem; flex-shrink: 0; }
+  #pbSearch {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+    padding: 0.85rem 0;
+  }
+  #pbSearch::placeholder { color: rgba(255,255,255,0.3); }
+
+  .pb-filter-row {
+    display: flex; gap: 0.4rem; flex-wrap: wrap;
+  }
+  .pb-filter-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.5);
+    padding: 0.3rem 0.75rem;
+    border-radius: 50px; font-size: 0.78rem;
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .pb-filter-btn:hover, .pb-filter-btn.active {
+    background: var(--accent); border-color: var(--accent); color: #000;
+  }
+
+  .pb-results {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; overflow-y: auto; max-height: 420px;
+  }
+  .pb-hint { padding: 2rem; text-align: center; color: rgba(255,255,255,0.3); font-size: 0.9rem; }
+  .pb-result-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.75rem 1rem; cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: background 0.15s; gap: 0.75rem;
+  }
+  .pb-result-item:last-child { border-bottom: none; }
+  .pb-result-item:hover { background: rgba(255,255,255,0.05); }
+  .pb-result-item.already-added { opacity: 0.4; cursor: default; }
+  .pb-result-name { font-size: 0.9rem; color: #fff; line-height: 1.3; flex: 1; }
+  .pb-result-cat { font-size: 0.72rem; color: rgba(255,255,255,0.35); }
+  .pb-result-cal { font-size: 0.8rem; color: var(--accent); font-weight: 500; white-space: nowrap; }
+  .pb-result-add {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(212,168,83,0.15); border: 1px solid rgba(212,168,83,0.3);
+    color: var(--accent); display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0; transition: all 0.15s; line-height: 1;
+  }
+  .pb-result-item:hover .pb-result-add { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  /* Right panel */
+  .pb-right { display: flex; flex-direction: column; gap: 1.25rem; }
+  .pb-plate-wrap {
+    background: rgba(255,255,255,0.03);
+    border: 2px dashed rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 1.5rem; min-height: 200px;
+    transition: border-color 0.3s;
+  }
+  .pb-plate-wrap.has-items { border-style: solid; border-color: rgba(255,255,255,0.1); }
+  .pb-plate-empty {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 0.75rem; padding: 2rem 1rem;
+    color: rgba(255,255,255,0.25); font-size: 0.9rem; text-align: center;
+  }
+  .pb-empty-icon { font-size: 2.5rem; }
+  .pb-items { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .pb-item-chip {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50px; padding: 0.4rem 0.75rem 0.4rem 0.9rem;
+    cursor: pointer; transition: all 0.15s; animation: chipIn 0.25s ease;
+  }
+  @keyframes chipIn { from { opacity:0; transform:scale(0.85); } to { opacity:1; transform:scale(1); } }
+  .pb-item-chip:hover { background: rgba(139,46,46,0.25); border-color: rgba(139,46,46,0.4); }
+  .pb-item-chip:hover .chip-x { color: #E88888; }
+  .chip-name { font-size: 0.82rem; color: rgba(255,255,255,0.85); }
+  .chip-cal { font-size: 0.75rem; color: var(--accent); }
+  .chip-x { font-size: 0.9rem; color: rgba(255,255,255,0.3); margin-left: 2px; transition: color 0.15s; }
+
+  /* Totals */
+  .pb-totals { display: flex; flex-direction: column; gap: 1rem; }
+  .pb-total-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 0.6rem; }
+  .pb-total-card {
+    border-radius: 12px; padding: 0.85rem 0.75rem; text-align: center;
+  }
+  .tc-cal { background: rgba(212,168,83,0.1); border: 1px solid rgba(212,168,83,0.2); }
+  .tc-prot { background: rgba(126,164,232,0.1); border: 1px solid rgba(126,164,232,0.2); }
+  .tc-carb { background: rgba(139,200,126,0.1); border: 1px solid rgba(139,200,126,0.2); }
+  .tc-fat { background: rgba(232,136,136,0.1); border: 1px solid rgba(232,136,136,0.2); }
+  .tc-label { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 0.25rem; }
+  .tc-val { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: #fff; line-height: 1; transition: all 0.3s; }
+  .tc-unit { font-size: 0.7rem; color: rgba(255,255,255,0.35); margin-top: 0.15rem; }
+  .tc-val.bump { animation: valBump 0.3s ease; }
+  @keyframes valBump { 0%,100% { transform:scale(1); } 50% { transform:scale(1.15); } }
+
+  .pb-macro-bar {
+    height: 8px; border-radius: 50px; overflow: hidden;
+    background: rgba(255,255,255,0.06);
+    display: flex;
+  }
+  .pb-bar-seg { height: 100%; transition: width 0.5s cubic-bezier(0.16,1,0.3,1); }
+  .pb-prot { background: #7EA4E8; }
+  .pb-carb { background: #8BC87E; }
+  .pb-fat  { background: #E88888; }
+  .pb-bar-legend { display: flex; gap: 1rem; font-size: 0.78rem; color: rgba(255,255,255,0.4); }
+  .bl-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+
+  .pb-micro-row {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    padding: 0.75rem 1rem; background: rgba(255,255,255,0.03);
+    border-radius: 10px; border: 1px solid rgba(255,255,255,0.07);
+  }
+  .pb-micro { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 80px; }
+  .pm-label { font-size: 0.7rem; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.1em; }
+  .pm-val { font-size: 0.9rem; font-weight: 500; color: rgba(255,255,255,0.8); }
+
+  .pb-clear-btn {
+    background: transparent; border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.4); padding: 0.6rem 1.25rem;
+    border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+    cursor: pointer; transition: all 0.2s; align-self: flex-start;
+  }
+  .pb-clear-btn:hover { border-color: rgba(232,136,136,0.5); color: #E88888; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-eyebrow">A Guide to What We Eat</div>
+  <h1 class="hero-title">The Science of<br><em>Nutrition</em></h1>
+  <p class="hero-sub">Explore how food shapes your body, discover the world's most popular dietary philosophies, and build personalized meals from real nutritional data.</p>
+  <div class="scroll-hint">
+    <span>Scroll to explore</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section id="intro">
+  <div class="intro-grid">
+    <div class="fade-up">
+      <div class="intro-label">What is Nutrition?</div>
+      <h2 class="intro-heading">Fuel, Function,<br>and Flourishing</h2>
+      <p class="intro-body">Nutrition is the science of how our bodies obtain and use nutrients from food. Every cell, tissue, and system depends on the right balance of proteins, carbohydrates, fats, vitamins, and minerals to function, repair, and thrive.</p>
+      <div class="stat-row">
+        <div class="stat">
+          <div class="stat-num">3</div>
+          <div class="stat-label">macronutrients</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">26+</div>
+          <div class="stat-label">essential vitamins &amp; minerals</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">~2000</div>
+          <div class="stat-label">daily calories needed</div>
+        </div>
+      </div>
+    </div>
+    <div class="macro-cards fade-up">
+      <div class="macro-card">
+        <div class="icon">🍗</div>
+        <h3>Protein</h3>
+        <p>Builds and repairs tissues, makes enzymes and hormones. Each gram provides 4 calories.</p>
+      </div>
+      <div class="macro-card">
+        <div class="icon">🌾</div>
+        <h3>Carbohydrates</h3>
+        <p>The body's primary energy source. Fuels the brain, muscles, and nervous system. 4 cal/g.</p>
+      </div>
+      <div class="macro-card">
+        <div class="icon">🥑</div>
+        <h3>Fat</h3>
+        <p>Supports hormones, absorbs vitamins, insulates organs. Most calorie-dense at 9 cal/g.</p>
+      </div>
+      <div class="macro-card full">
+        <div class="icon">⚡</div>
+        <h3>Micronutrients</h3>
+        <p>Vitamins and minerals needed in small amounts — iron for oxygen transport, vitamin C for immunity and collagen production. Essential to every metabolic process.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DATASET VIZ -->
+<section id="dataset-section">
+  <div class="section-inner">
+    <div class="section-label fade-up">Real Data</div>
+    <h2 class="section-heading fade-up">205 Foods,<br>Analyzed</h2>
+    <p class="section-sub fade-up">From our nutrition dataset — explore average macronutrient profiles across food categories. Select a metric to see how foods compare.</p>
+    <div class="chart-tabs fade-up" id="chartTabs"></div>
+    <div id="chart-container">
+      <canvas id="mainChart" role="img" aria-label="Bar chart showing nutritional values across food categories"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- CHAMPION FOODS -->
+<section id="champions">
+  <div class="champ-inner">
+    <div class="champ-header fade-up">
+      <div class="section-label" style="color:var(--accent);">Dataset Extremes</div>
+      <h2 class="section-heading" style="color:#fff;">The Record Holders</h2>
+      <p class="section-sub">Four foods from our dataset that top the charts — the most extreme in calories, protein, carbs, and fat.</p>
+    </div>
+    <div class="champ-grid" id="champGrid"></div>
+  </div>
+</section>
+
+<!-- DIETS NAV + PANELS -->
+<section id="diets">
+  <nav class="diet-nav" aria-label="Diet sections">
+    <div class="diet-nav-inner">
+      <button class="diet-nav-btn active" onclick="scrollToPanel('med')">Mediterranean</button>
+      <button class="diet-nav-btn" onclick="scrollToPanel('carn')">Carnivore</button>
+      <button class="diet-nav-btn" onclick="scrollToPanel('vegan')">Vegan</button>
+      <button class="diet-nav-btn" onclick="scrollToPanel('keto')">Ketogenic</button>
+    </div>
+  </nav>
+
+  <!-- Mediterranean -->
+  <div class="diet-panel" id="panel-med">
+    <div class="diet-inner">
+      <div>
+        <span class="diet-badge med-badge">Diet 01 · Mediterranean</span>
+        <h2 class="diet-title">Sun, Sea &amp;<br>Simplicity</h2>
+        <p class="diet-desc">Born on the shores of Greece and Italy, the Mediterranean diet is consistently ranked among the world's healthiest. It emphasizes whole, minimally processed foods rich in healthy fats, fiber, and antioxidants.</p>
+        <div class="diet-pillars">
+          <div class="pillar"><div class="pillar-dot med-dot"></div><span>Olive oil as the primary fat source</span></div>
+          <div class="pillar"><div class="pillar-dot med-dot"></div><span>Abundant vegetables, legumes, and whole grains</span></div>
+          <div class="pillar"><div class="pillar-dot med-dot"></div><span>Fish and seafood 2–3 times per week</span></div>
+          <div class="pillar"><div class="pillar-dot med-dot"></div><span>Moderate dairy, mostly as cheese and yogurt</span></div>
+          <div class="pillar"><div class="pillar-dot med-dot"></div><span>Red meat rarely — a few times per month</span></div>
+        </div>
+      </div>
+      <div class="macro-ring-wrap">
+        <div class="macro-ring-label">Macro Distribution</div>
+        <canvas id="ring-med" width="200" height="200" aria-label="Mediterranean macros: carbs 50%, fat 30%, protein 20%"></canvas>
+        <div class="macro-legend" id="legend-med"></div>
+        <div class="sample-foods">
+          <h4>Signature foods</h4>
+          <span class="food-tag">Olive oil</span>
+          <span class="food-tag">Tomatoes</span>
+          <span class="food-tag">Garlic</span>
+          <span class="food-tag">Legumes</span>
+          <span class="food-tag">Salmon</span>
+          <span class="food-tag">Feta</span>
+          <span class="food-tag">Whole grains</span>
+        </div>
+      </div>
+    </div>
+    <div class="diet-number">01</div>
+  </div>
+
+  <!-- Carnivore -->
+  <div class="diet-panel" id="panel-carn" style="background:#0a0505;">
+    <div class="diet-inner">
+      <div>
+        <span class="diet-badge carn-badge">Diet 02 · Carnivore</span>
+        <h2 class="diet-title">Pure Animal,<br>Zero Plant</h2>
+        <p class="diet-desc">The carnivore diet eliminates all plant foods, relying entirely on animal products. Proponents report improvements in inflammation, autoimmune conditions, and mental clarity — though long-term research is still emerging.</p>
+        <div class="diet-pillars">
+          <div class="pillar"><div class="pillar-dot carn-dot"></div><span>Beef, lamb, pork — ideally fatty cuts</span></div>
+          <div class="pillar"><div class="pillar-dot carn-dot"></div><span>Organ meats like liver for micronutrients</span></div>
+          <div class="pillar"><div class="pillar-dot carn-dot"></div><span>Eggs and some dairy (butter, hard cheeses)</span></div>
+          <div class="pillar"><div class="pillar-dot carn-dot"></div><span>Zero carbohydrates from any plant source</span></div>
+          <div class="pillar"><div class="pillar-dot carn-dot"></div><span>Salt and water — the only condiments</span></div>
+        </div>
+      </div>
+      <div class="macro-ring-wrap">
+        <div class="macro-ring-label">Macro Distribution</div>
+        <canvas id="ring-carn" width="200" height="200" aria-label="Carnivore macros: fat 70%, protein 30%, carbs 0%"></canvas>
+        <div class="macro-legend" id="legend-carn"></div>
+        <div class="sample-foods">
+          <h4>Signature foods</h4>
+          <span class="food-tag">Ribeye steak</span>
+          <span class="food-tag">Beef liver</span>
+          <span class="food-tag">Bacon</span>
+          <span class="food-tag">Eggs</span>
+          <span class="food-tag">Salmon</span>
+          <span class="food-tag">Butter</span>
+          <span class="food-tag">Bone broth</span>
+        </div>
+      </div>
+    </div>
+    <div class="diet-number">02</div>
+  </div>
+
+  <!-- Vegan -->
+  <div class="diet-panel" id="panel-vegan" style="background:#030a03;">
+    <div class="diet-inner">
+      <div>
+        <span class="diet-badge vegan-badge">Diet 03 · Vegan</span>
+        <h2 class="diet-title">Plants Only,<br>Planet First</h2>
+        <p class="diet-desc">A vegan diet excludes all animal products — motivated by ethics, environment, or health. When well-planned, it is nutritionally complete and associated with lower risks of heart disease, type 2 diabetes, and certain cancers.</p>
+        <div class="diet-pillars">
+          <div class="pillar"><div class="pillar-dot vegan-dot"></div><span>Legumes: lentils, chickpeas, black beans</span></div>
+          <div class="pillar"><div class="pillar-dot vegan-dot"></div><span>Whole grains: quinoa, oats, brown rice</span></div>
+          <div class="pillar"><div class="pillar-dot vegan-dot"></div><span>Nuts and seeds for fats and protein</span></div>
+          <div class="pillar"><div class="pillar-dot vegan-dot"></div><span>Tofu, tempeh, and seitan for protein</span></div>
+          <div class="pillar"><div class="pillar-dot vegan-dot"></div><span>B12 supplementation essential</span></div>
+        </div>
+      </div>
+      <div class="macro-ring-wrap">
+        <div class="macro-ring-label">Macro Distribution</div>
+        <canvas id="ring-vegan" width="200" height="200" aria-label="Vegan macros: carbs 60%, fat 25%, protein 15%"></canvas>
+        <div class="macro-legend" id="legend-vegan"></div>
+        <div class="sample-foods">
+          <h4>Signature foods</h4>
+          <span class="food-tag">Lentils</span>
+          <span class="food-tag">Tofu</span>
+          <span class="food-tag">Quinoa</span>
+          <span class="food-tag">Almonds</span>
+          <span class="food-tag">Avocado</span>
+          <span class="food-tag">Oats</span>
+          <span class="food-tag">Berries</span>
+        </div>
+      </div>
+    </div>
+    <div class="diet-number">03</div>
+  </div>
+
+  <!-- Keto -->
+  <div class="diet-panel" id="panel-keto" style="background:#020508;">
+    <div class="diet-inner">
+      <div>
+        <span class="diet-badge keto-badge">Diet 04 · Ketogenic</span>
+        <h2 class="diet-title">Fat as Fuel,<br>Carbs as Enemy</h2>
+        <p class="diet-desc">The ketogenic diet flips the body's metabolic switch — by drastically reducing carbs to under 50g/day, the liver produces ketones from fat, which become the primary energy source. Originally developed to treat epilepsy.</p>
+        <div class="diet-pillars">
+          <div class="pillar"><div class="pillar-dot" style="background:#7EA4E8;"></div><span>70–80% of calories from fat</span></div>
+          <div class="pillar"><div class="pillar-dot" style="background:#7EA4E8;"></div><span>Moderate protein — excess converts to glucose</span></div>
+          <div class="pillar"><div class="pillar-dot" style="background:#7EA4E8;"></div><span>Under 50g net carbs daily</span></div>
+          <div class="pillar"><div class="pillar-dot" style="background:#7EA4E8;"></div><span>Non-starchy vegetables are fine</span></div>
+          <div class="pillar"><div class="pillar-dot" style="background:#7EA4E8;"></div><span>Electrolyte management is critical</span></div>
+        </div>
+      </div>
+      <div class="macro-ring-wrap">
+        <div class="macro-ring-label">Macro Distribution</div>
+        <canvas id="ring-keto" width="200" height="200" aria-label="Keto macros: fat 75%, protein 20%, carbs 5%"></canvas>
+        <div class="macro-legend" id="legend-keto"></div>
+        <div class="sample-foods">
+          <h4>Signature foods</h4>
+          <span class="food-tag">Avocado</span>
+          <span class="food-tag">Eggs</span>
+          <span class="food-tag">Cheese</span>
+          <span class="food-tag">Bacon</span>
+          <span class="food-tag">Olive oil</span>
+          <span class="food-tag">Salmon</span>
+          <span class="food-tag">Spinach</span>
+        </div>
+      </div>
+    </div>
+    <div class="diet-number">04</div>
+  </div>
+</section>
+
+<!-- MEAL GENERATOR -->
+<section id="generator">
+  <div class="gen-inner">
+    <div class="gen-header fade-up">
+      <div class="gen-label">Interactive</div>
+      <h2 class="gen-title">Build Your Meals</h2>
+      <p class="gen-sub">Set your calorie goal and macro targets, then generate three meals drawn from our nutrition dataset that match your needs.</p>
+    </div>
+
+    <div class="gen-controls fade-up">
+      <h3>Your Daily Targets</h3>
+      <div class="controls-grid">
+        <div class="control-group">
+          <label>Daily Calories <span id="calVal">2000</span> kcal</label>
+          <input type="range" id="calSlider" min="1200" max="4000" value="2000" step="50">
+        </div>
+        <div class="control-group">
+          <label>Protein % <span id="protVal">30</span>%</label>
+          <input type="range" id="protSlider" min="10" max="60" value="30" step="5">
+        </div>
+        <div class="control-group">
+          <label>Carbs % <span id="carbVal">40</span>%</label>
+          <input type="range" id="carbSlider" min="5" max="70" value="40" step="5">
+        </div>
+        <div class="control-group">
+          <label>Fat % <span id="fatVal">30</span>%</label>
+          <input type="range" id="fatSlider" min="10" max="70" value="30" step="5">
+        </div>
+      </div>
+      <div class="macro-split">
+        <div class="split-item">
+          <div class="pct-num" id="protPct">30%</div>
+          <div class="pct-label">Protein</div>
+          <div class="pct-g" id="protG">150g</div>
+        </div>
+        <div class="split-item">
+          <div class="pct-num" id="carbPct">40%</div>
+          <div class="pct-label">Carbs</div>
+          <div class="pct-g" id="carbG">200g</div>
+        </div>
+        <div class="split-item">
+          <div class="pct-num" id="fatPct">30%</div>
+          <div class="pct-label">Fat</div>
+          <div class="pct-g" id="fatG">67g</div>
+        </div>
+      </div>
+      <button class="gen-btn" onclick="generateMeals()">✦ Generate 3 Random Meals</button>
+    </div>
+
+    <div class="meals-grid" id="mealsGrid"></div>
+    <div class="no-results" id="noResults">No matching foods found for these targets. Try adjusting your macros.</div>
+  </div>
+</section>
+
+<!-- BUILD YOUR PLATE -->
+<section id="plate-builder">
+  <div class="pb-inner">
+    <div class="pb-header fade-up">
+      <div class="pb-eyebrow">Interactive</div>
+      <h2 class="pb-title">Build Your Plate</h2>
+      <p class="pb-sub">Search foods from the dataset, click to add them to your plate, and watch your nutritional totals update in real time. Click any item on the plate to remove it.</p>
+    </div>
+
+    <div class="pb-layout">
+      <div class="pb-left">
+        <div class="pb-search-wrap">
+          <span class="pb-search-icon">⌕</span>
+          <input type="text" id="pbSearch" placeholder="Search 205 foods… e.g. banana, garlic, tomato" autocomplete="off">
+        </div>
+        <div class="pb-filter-row" id="pbFilters"></div>
+        <div class="pb-results" id="pbResults">
+          <div class="pb-hint">Start typing to search, or browse by category above</div>
+        </div>
+      </div>
+
+      <div class="pb-right">
+        <div class="pb-plate-wrap">
+          <div class="pb-plate" id="pbPlate">
+            <div class="pb-plate-empty" id="pbEmpty">
+              <div class="pb-empty-icon">🍽</div>
+              <div>Your plate is empty — add foods from the left</div>
+            </div>
+            <div class="pb-items" id="pbItems"></div>
+          </div>
+        </div>
+
+        <div class="pb-totals">
+          <div class="pb-total-row">
+            <div class="pb-total-card tc-cal">
+              <div class="tc-label">Calories</div>
+              <div class="tc-val" id="tv-cal">0</div>
+              <div class="tc-unit">kcal</div>
+            </div>
+            <div class="pb-total-card tc-prot">
+              <div class="tc-label">Protein</div>
+              <div class="tc-val" id="tv-prot">0</div>
+              <div class="tc-unit">g</div>
+            </div>
+            <div class="pb-total-card tc-carb">
+              <div class="tc-label">Carbs</div>
+              <div class="tc-val" id="tv-carb">0</div>
+              <div class="tc-unit">g</div>
+            </div>
+            <div class="pb-total-card tc-fat">
+              <div class="tc-label">Fat</div>
+              <div class="tc-val" id="tv-fat">0</div>
+              <div class="tc-unit">g</div>
+            </div>
+          </div>
+          <div class="pb-macro-bar">
+            <div class="pb-bar-seg pb-prot" id="barProt" style="width:0%"></div>
+            <div class="pb-bar-seg pb-carb" id="barCarb" style="width:0%"></div>
+            <div class="pb-bar-seg pb-fat"  id="barFat"  style="width:0%"></div>
+          </div>
+          <div class="pb-bar-legend">
+            <span><span class="bl-dot" style="background:#7EA4E8"></span>Protein</span>
+            <span><span class="bl-dot" style="background:#8BC87E"></span>Carbs</span>
+            <span><span class="bl-dot" style="background:#E88888"></span>Fat</span>
+          </div>
+          <div class="pb-micro-row">
+            <div class="pb-micro"><span class="pm-label">Iron</span><span class="pm-val" id="tv-iron">0 mg</span></div>
+            <div class="pb-micro"><span class="pm-label">Vitamin C</span><span class="pm-val" id="tv-vitc">0 mg</span></div>
+            <div class="pb-micro"><span class="pm-label">Items on plate</span><span class="pm-val" id="tv-count">0</span></div>
+          </div>
+          <button class="pb-clear-btn" onclick="clearPlate()">✕ Clear plate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Data sourced from the Food Nutrition Dataset · 205 foods across 60 categories</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+
+// ============ NUTRITION DATA ============
+const FOODS = [{"food_name":"Apple, candied","category":"Apples","calories":134,"protein":1.34,"carbs":29.61,"fat":2.15,"iron":0.12,"vitamin_c":3.6},{"food_name":"Apple, raw","category":"Apples","calories":61,"protein":0.17,"carbs":14.8,"fat":0.15,"iron":0.03,"vitamin_c":4.6},{"food_name":"Apple, dried","category":"Dried fruits","calories":243,"protein":0.93,"carbs":65.89,"fat":0.32,"iron":1.4,"vitamin_c":3.9},{"food_name":"Crisp, apple","category":"Cakes and pies","calories":215,"protein":2.81,"carbs":30.18,"fat":9.59,"iron":1,"vitamin_c":0.6},{"food_name":"Apple, baked","category":"Apples","calories":113,"protein":0.32,"carbs":22.7,"fat":3.08,"iron":0.19,"vitamin_c":3.9},{"food_name":"Apple cider","category":"Apple juice","calories":46,"protein":0.1,"carbs":11.3,"fat":0.13,"iron":0.12,"vitamin_c":0.9},{"food_name":"Cobbler, apple","category":"Cakes and pies","calories":217,"protein":2.05,"carbs":33.56,"fat":8.66,"iron":0.98,"vitamin_c":0.6},{"food_name":"Pie, apple","category":"Cakes and pies","calories":296,"protein":2.7,"carbs":37.55,"fat":15.28,"iron":1.23,"vitamin_c":0.5},{"food_name":"Banana, baked","category":"Bananas","calories":161,"protein":0.82,"carbs":32.43,"fat":3.21,"iron":0.06,"vitamin_c":10.4},{"food_name":"Banana, raw","category":"Bananas","calories":97,"protein":0.74,"carbs":22.71,"fat":0.28,"iron":0,"vitamin_c":12},{"food_name":"Banana chips","category":"Dried fruits","calories":519,"protein":2.3,"carbs":58.4,"fat":33.6,"iron":1.25,"vitamin_c":6.3},{"food_name":"Banana pudding","category":"Pudding","calories":160,"protein":2.57,"carbs":28,"fat":4.26,"iron":0.42,"vitamin_c":3.2},{"food_name":"Orange, raw","category":"Citrus fruits","calories":50,"protein":0.92,"carbs":11.78,"fat":0.14,"iron":0.22,"vitamin_c":56.2},{"food_name":"Orange chicken","category":"Stir-fry and soy-based sauce mixtures","calories":262,"protein":14.46,"carbs":22.46,"fat":12.68,"iron":0.94,"vitamin_c":0.9},{"food_name":"Grapes, raw","category":"Grapes","calories":83,"protein":0.9,"carbs":19.4,"fat":0.2,"iron":0.18,"vitamin_c":3.2},{"food_name":"Grape juice, 100%","category":"Other fruit juice","calories":66,"protein":0.18,"carbs":15.73,"fat":0.28,"iron":0.08,"vitamin_c":50.4},{"food_name":"Grape leaves, canned","category":"Vegetables and Vegetable Products","calories":69,"protein":4.27,"carbs":11.7,"fat":1.97,"iron":2.98,"vitamin_c":11.3},{"food_name":"Grape leaves stuffed with rice","category":"Rice mixed dishes","calories":168,"protein":2.28,"carbs":13.88,"fat":11.95,"iron":1.25,"vitamin_c":5.6},{"food_name":"Stuffed grape leaves with beef and rice","category":"Meat mixed dishes","calories":228,"protein":8.15,"carbs":11.3,"fat":17.03,"iron":1.91,"vitamin_c":9.7},{"food_name":"Mango, raw","category":"Mango and papaya","calories":60,"protein":0.82,"carbs":14.98,"fat":0.38,"iron":0.16,"vitamin_c":36.4},{"food_name":"Mango, dried","category":"Dried fruits","calories":319,"protein":2.45,"carbs":78.58,"fat":1.18,"iron":0.23,"vitamin_c":42.3},{"food_name":"Salsa, red, homemade","category":"Tomato-based condiments","calories":34,"protein":1.44,"carbs":6.74,"fat":0.19,"iron":0.42,"vitamin_c":1.9},{"food_name":"Pear, raw","category":"Pears","calories":59,"protein":0.37,"carbs":15.18,"fat":0.15,"iron":0.18,"vitamin_c":4.3},{"food_name":"Pear, dried","category":"Dried fruits","calories":262,"protein":1.87,"carbs":69.7,"fat":0.63,"iron":2.1,"vitamin_c":7},{"food_name":"Strawberries, raw","category":"Strawberries","calories":36,"protein":0.64,"carbs":7.96,"fat":0.22,"iron":0.26,"vitamin_c":59.6},{"food_name":"Strawberries, frozen","category":"Strawberries","calories":35,"protein":0.43,"carbs":9.13,"fat":0.11,"iron":0.75,"vitamin_c":41.2},{"food_name":"Pie, strawberry","category":"Cakes and pies","calories":289,"protein":2.88,"carbs":44.22,"fat":11.6,"iron":1.37,"vitamin_c":15.8},{"food_name":"McDONALD'S, Strawberry Sundae","category":"Fast Foods","calories":158,"protein":3.19,"carbs":28.1,"fat":3.95,"iron":0.1,"vitamin_c":1.5},{"food_name":"Blueberries, raw","category":"Blueberries and other berries","calories":64,"protein":0.7,"carbs":14.57,"fat":0.31,"iron":0.34,"vitamin_c":8.1},{"food_name":"Blueberries, frozen","category":"Blueberries and other berries","calories":51,"protein":0.42,"carbs":12.17,"fat":0.64,"iron":0.18,"vitamin_c":2.5},{"food_name":"Blueberry juice","category":"Other fruit juice","calories":42,"protein":0.46,"carbs":9.47,"fat":0.2,"iron":0.22,"vitamin_c":5.3},{"food_name":"Pie, blueberry","category":"Cakes and pies","calories":300,"protein":2.82,"carbs":37.95,"fat":15.52,"iron":1.21,"vitamin_c":1.1},{"food_name":"Potato patty","category":"French fries and other fried white potatoes","calories":171,"protein":3.89,"carbs":13.49,"fat":11.32,"iron":0.75,"vitamin_c":0.5},{"food_name":"Soup, potato","category":"Soups, cream-based","calories":90,"protein":1.51,"carbs":10.53,"fat":4.71,"iron":0.34,"vitamin_c":7.1},{"food_name":"Potato pancake","category":"Mashed potatoes and white potato mixtures","calories":196,"protein":4.47,"carbs":20.64,"fat":10.8,"iron":1.3,"vitamin_c":15.6},{"food_name":"Potato, NFS","category":"White potatoes, baked or boiled","calories":126,"protein":1.87,"carbs":20.45,"fat":4.25,"iron":0.34,"vitamin_c":12.1},{"food_name":"Potato chips, plain","category":"Potato chips","calories":532,"protein":6.39,"carbs":53.83,"fat":33.98,"iron":1.28,"vitamin_c":21.6},{"food_name":"Sweet potato, candied","category":"Other red and orange vegetables","calories":187,"protein":1.18,"carbs":37.69,"fat":3.48,"iron":0.31,"vitamin_c":9.3},{"food_name":"Sweet potato, NFS","category":"Other red and orange vegetables","calories":115,"protein":1.58,"carbs":17.14,"fat":4.53,"iron":0.4,"vitamin_c":12.4},{"food_name":"Sweet potato fries, NFS","category":"Fried vegetables","calories":192,"protein":2.27,"carbs":37.45,"fat":9.39,"iron":0.81,"vitamin_c":7.5},{"food_name":"Tomatoes, raw","category":"Tomatoes","calories":20,"protein":0.82,"carbs":4.04,"fat":0.31,"iron":0.22,"vitamin_c":16.3},{"food_name":"Guacamole with tomatoes","category":"Dips, gravies, other sauces","calories":145,"protein":1.87,"carbs":8.09,"fat":13.09,"iron":0.52,"vitamin_c":10.5},{"food_name":"Soup, tomato","category":"Soups, broth-based","calories":19,"protein":0.65,"carbs":3.64,"fat":0.41,"iron":0.44,"vitamin_c":5.9},{"food_name":"Tomatoes, scalloped","category":"Vegetable dishes","calories":110,"protein":2.7,"carbs":14.1,"fat":4.97,"iron":0.89,"vitamin_c":12.2},{"food_name":"Sun-dried tomatoes","category":"Tomatoes","calories":258,"protein":14.11,"carbs":55.76,"fat":2.97,"iron":9.09,"vitamin_c":39.2},{"food_name":"Fried green tomatoes","category":"Fried vegetables","calories":216,"protein":3.68,"carbs":21.78,"fat":12.84,"iron":1.64,"vitamin_c":6.2},{"food_name":"Soup, cream of tomato","category":"Soups, cream-based","calories":70,"protein":1.21,"carbs":6.39,"fat":4.68,"iron":0.6,"vitamin_c":6},{"food_name":"Tomatoes, canned, cooked","category":"Tomatoes","calories":43,"protein":0.82,"carbs":3.23,"fat":3.04,"iron":0.56,"vitamin_c":12.2},{"food_name":"Onions, raw","category":"Onions","calories":38,"protein":0.86,"carbs":8.46,"fat":0.08,"iron":0.24,"vitamin_c":8.2},{"food_name":"Onions, green, raw","category":"Onions","calories":32,"protein":1.83,"carbs":7.34,"fat":0.19,"iron":1.48,"vitamin_c":18.8},{"food_name":"Fried onion rings","category":"Fried vegetables","calories":352,"protein":4.19,"carbs":39.94,"fat":19.82,"iron":0.96,"vitamin_c":1.5},{"food_name":"Onion dip, regular","category":"Dips, gravies, other sauces","calories":346,"protein":2.15,"carbs":3.92,"fat":35.77,"iron":0.1,"vitamin_c":0.9},{"food_name":"Garlic sauce","category":"Dips, gravies, other sauces","calories":683,"protein":1.43,"carbs":2.87,"fat":74.02,"iron":0.22,"vitamin_c":1},{"food_name":"Garlic, raw","category":"Mustard and other condiments","calories":143,"protein":6.62,"carbs":28.2,"fat":0.38,"iron":1.7,"vitamin_c":10},{"food_name":"Roll, garlic","category":"Rolls and buns","calories":309,"protein":10.84,"carbs":51.92,"fat":6.44,"iron":3.71,"vitamin_c":0.2},{"food_name":"Garlic bread, NFS","category":"Yeast breads","calories":349,"protein":8.34,"carbs":41.64,"fat":16.58,"iron":3.04,"vitamin_c":0.2},{"food_name":"Shrimp in garlic sauce, Puerto Rican style","category":"Seafood mixed dishes","calories":281,"protein":11.56,"carbs":2.45,"fat":24.96,"iron":0.41,"vitamin_c":12},{"food_name":"Yogurt, Greek, 2% fat, mango, CHOBANI","category":"Dairy and Egg Products","calories":93,"protein":7.64,"carbs":11.8,"fat":1.69,"iron":0.03,"vitamin_c":0},{"food_name":"SILK Strawberry soy yogurt","category":"Legumes and Legume Products","calories":94,"protein":2.35,"carbs":18.2,"fat":1.18,"iron":0.64,"vitamin_c":17.6},{"food_name":"Kefir, lowfat, strawberry, LIFEWAY","category":"Dairy and Egg Products","calories":62,"protein":3.39,"carbs":10.2,"fat":0.9,"iron":0.04,"vitamin_c":1.5},{"food_name":"HORMEL ALWAYS TENDER, Pork Loin Filets, Lemon Garlic-Flavored","category":"Pork Products","calories":492,"protein":17.8,"carbs":1.79,"fat":4.16,"iron":0.6,"vitamin_c":1.7},{"food_name":"Pork with chili and tomatoes","category":"Meat mixed dishes","calories":95,"protein":11.64,"carbs":2.68,"fat":3.99,"iron":0.58,"vitamin_c":16.7},{"food_name":"Beans and rice, with tomatoes","category":"Bean, pea, legume dishes","calories":137,"protein":4.7,"carbs":21.9,"fat":3.46,"iron":1.46,"vitamin_c":1.5},{"food_name":"Pepper, banana, raw","category":"Vegetables and Vegetable Products","calories":27,"protein":1.66,"carbs":5.35,"fat":0.45,"iron":0.46,"vitamin_c":82.7},{"food_name":"Onions, red, raw","category":"Vegetables and Vegetable Products","calories":44,"protein":0.94,"carbs":9.93,"fat":0.1,"iron":0.24,"vitamin_c":8.1},{"food_name":"Onions, yellow, raw","category":"Vegetables and Vegetable Products","calories":38,"protein":0.83,"carbs":8.61,"fat":0.05,"iron":0.28,"vitamin_c":8.2},{"food_name":"Tomatoes, red, ripe, canned","category":"Vegetables and Vegetable Products","calories":16,"protein":0.79,"carbs":3.47,"fat":0.25,"iron":0.57,"vitamin_c":12.6},{"food_name":"Grape leaves, raw","category":"Vegetables and Vegetable Products","calories":390,"protein":5.6,"carbs":17.3,"fat":2.12,"iron":2.63,"vitamin_c":11.1},{"food_name":"Potato flour","category":"Vegetables and Vegetable Products","calories":357,"protein":6.9,"carbs":83.1,"fat":0.34,"iron":1.38,"vitamin_c":3.8},{"food_name":"Potato pancakes","category":"Vegetables and Vegetable Products","calories":268,"protein":6.08,"carbs":27.8,"fat":14.8,"iron":1.67,"vitamin_c":27.6},{"food_name":"Sweet potato leaves, raw","category":"Vegetables and Vegetable Products","calories":175,"protein":2.49,"carbs":8.82,"fat":0.51,"iron":0.97,"vitamin_c":11},{"food_name":"DENNY'S, onion rings","category":"Restaurant Foods","calories":385,"protein":5.29,"carbs":41,"fat":22.2,"iron":0.74,"vitamin_c":0},{"food_name":"Stuffed grape leaves with lamb and rice","category":"Meat mixed dishes","calories":271,"protein":8.17,"carbs":11.89,"fat":21.52,"iron":1.83,"vitamin_c":8},{"food_name":"Rice, white, with tomatoes","category":"Rice mixed dishes","calories":107,"protein":2,"carbs":19.41,"fat":2.18,"iron":0.97,"vitamin_c":4.1},{"food_name":"Gnocchi, potato","category":"Pasta mixed dishes, excludes macaroni and cheese","calories":135,"protein":2.44,"carbs":17.2,"fat":6.33,"iron":0.83,"vitamin_c":1.9},{"food_name":"Stewed potatoes with tomatoes","category":"Mashed potatoes and white potato mixtures","calories":87,"protein":1.71,"carbs":12.89,"fat":3.29,"iron":0.36,"vitamin_c":15.1},{"food_name":"Bread, sweet potato","category":"Yeast breads","calories":241,"protein":8.64,"carbs":45.38,"fat":2.87,"iron":3.14,"vitamin_c":4.1},{"food_name":"Tomato juice cocktail","category":"Vegetable juice","calories":22,"protein":0.93,"carbs":3.87,"fat":0.31,"iron":0.28,"vitamin_c":54.3},{"food_name":"Soup, potato with meat","category":"Soups, cream-based","calories":109,"protein":3.78,"carbs":8.81,"fat":6.43,"iron":0.48,"vitamin_c":5.5},{"food_name":"Snacks, banana chips","category":"Snacks","calories":519,"protein":2.3,"carbs":58.4,"fat":33.6,"iron":1.25,"vitamin_c":6.3},{"food_name":"Beverages, grape drink, canned","category":"Beverages","calories":61,"protein":0,"carbs":15.7,"fat":0,"iron":0.07,"vitamin_c":31.4},{"food_name":"Garlic bread, with melted cheese, from frozen","category":"Yeast breads","calories":343,"protein":10.36,"carbs":36.86,"fat":17.1,"iron":2.68,"vitamin_c":0.2},{"food_name":"Yogurt, Greek, Blueberry, CHOBANI","category":"Dairy and Egg Products","calories":82,"protein":7.23,"carbs":12.8,"fat":0.24,"iron":0.15,"vitamin_c":0.3},{"food_name":"Onions, cooked, as ingredient","category":"Not included in a food category","calories":47,"protein":1.29,"carbs":10.99,"fat":0.12,"iron":0.25,"vitamin_c":7.4},{"food_name":"Bacon and tomato dressing","category":"Salad dressings and vegetable oils","calories":326,"protein":1.8,"carbs":2,"fat":35,"iron":0.27,"vitamin_c":8.8},{"food_name":"Pie, banana cream","category":"Cakes and pies","calories":284,"protein":2.42,"carbs":32.35,"fat":16.17,"iron":0.6,"vitamin_c":0.8},{"food_name":"SILK Blueberry soy yogurt","category":"Legumes and Legume Products","calories":88,"protein":2.35,"carbs":17.1,"fat":1.18,"iron":0.64,"vitamin_c":17.6}];
+
+// ============ CHAMPION FOODS ============
+function buildChampions() {
+  const maxCal  = FOODS.reduce((a,b) => b.calories > a.calories ? b : a);
+  const maxProt = FOODS.reduce((a,b) => b.protein  > a.protein  ? b : a);
+  const maxCarb = FOODS.reduce((a,b) => b.carbs    > a.carbs    ? b : a);
+  const maxFat  = FOODS.reduce((a,b) => b.fat      > a.fat      ? b : a);
+
+  const allCals  = FOODS.map(f => f.calories);
+  const allProts = FOODS.map(f => f.protein);
+  const allCarbs = FOODS.map(f => f.carbs);
+  const allFats  = FOODS.map(f => f.fat);
+  const maxOfAll = v => Math.max(...v);
+
+  const champs = [
+    { cls:'cal',  trophy:'🔥', label:'Highest Calories', food: maxCal,  val: maxCal.calories,  unit:'kcal', barPct: 100, others: `${maxCal.protein.toFixed(1)}g protein · ${maxCal.carbs.toFixed(1)}g carbs · ${maxCal.fat.toFixed(1)}g fat` },
+    { cls:'prot', trophy:'💪', label:'Most Protein',     food: maxProt, val: maxProt.protein,   unit:'g',    barPct: Math.round(maxProt.protein / maxOfAll(allProts) * 100), others: `${maxProt.calories} kcal · ${maxProt.carbs.toFixed(1)}g carbs · ${maxProt.fat.toFixed(1)}g fat` },
+    { cls:'carb', trophy:'⚡', label:'Most Carbs',       food: maxCarb, val: maxCarb.carbs,     unit:'g',    barPct: Math.round(maxCarb.carbs / maxOfAll(allCarbs) * 100), others: `${maxCarb.calories} kcal · ${maxCarb.protein.toFixed(1)}g protein · ${maxCarb.fat.toFixed(1)}g fat` },
+    { cls:'fat',  trophy:'🧈', label:'Most Fat',         food: maxFat,  val: maxFat.fat,        unit:'g',    barPct: Math.round(maxFat.fat / maxOfAll(allFats) * 100), others: `${maxFat.calories} kcal · ${maxFat.protein.toFixed(1)}g protein · ${maxFat.carbs.toFixed(1)}g carbs` },
+  ];
+
+  const grid = document.getElementById('champGrid');
+  champs.forEach((c, i) => {
+    const card = document.createElement('div');
+    card.className = `champ-card ${c.cls} fade-up`;
+    card.style.transitionDelay = `${i * 0.1}s`;
+    card.innerHTML = `
+      <span class="champ-trophy" aria-hidden="true">${c.trophy}</span>
+      <div class="champ-metric-label">${c.label}</div>
+      <div class="champ-value">${Math.round(c.val)}<span class="champ-unit">${c.unit}</span></div>
+      <div class="champ-food-name">${c.food.food_name}</div>
+      <div class="champ-category">${c.food.category}</div>
+      <div class="champ-bar-wrap"><div class="champ-bar" data-pct="${c.barPct}"></div></div>
+      <div class="champ-also"><strong>Other macros</strong>${c.others}</div>
+    `;
+    grid.appendChild(card);
+    observer.observe(card);
+  });
+
+  // Animate bars when cards enter view
+  const barObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const bar = e.target.querySelector('.champ-bar');
+        if (bar) setTimeout(() => { bar.style.width = bar.dataset.pct + '%'; }, 200);
+        barObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.champ-card').forEach(c => barObserver.observe(c));
+}
+
+// ============ CHART SECTION ============
+const metrics = [
+  { key: 'calories', label: 'Calories', color: '#D4A853', unit: 'kcal' },
+  { key: 'protein', label: 'Protein', color: '#7EA4E8', unit: 'g' },
+  { key: 'carbs', label: 'Carbs', color: '#8BC87E', unit: 'g' },
+  { key: 'fat', label: 'Fat', color: '#E88888', unit: 'g' },
+  { key: 'vitamin_c', label: 'Vitamin C', color: '#FAC775', unit: 'mg' }
+];
+
+let mainChartInst = null;
+
+function buildChartTabs() {
+  const tabs = document.getElementById('chartTabs');
+  metrics.forEach((m, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'chart-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = m.label;
+    btn.onclick = () => {
+      document.querySelectorAll('.chart-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateMainChart(m);
+    };
+    tabs.appendChild(btn);
+  });
+}
+
+function getTopCategories(metric, n = 12) {
+  const byCategory = {};
+  FOODS.forEach(f => {
+    if (!byCategory[f.category]) byCategory[f.category] = [];
+    byCategory[f.category].push(f[metric]);
+  });
+  const avgs = Object.entries(byCategory).map(([cat, vals]) => ({
+    cat,
+    avg: vals.reduce((a,b)=>a+b,0)/vals.length
+  }));
+  return avgs.sort((a,b)=>b.avg-a.avg).slice(0, n);
+}
+
+function updateMainChart(metric) {
+  const data = getTopCategories(metric.key, 12);
+  if (mainChartInst) mainChartInst.destroy();
+  const ctx = document.getElementById('mainChart');
+  mainChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.map(d => d.cat.length > 22 ? d.cat.slice(0,22)+'…' : d.cat),
+      datasets: [{
+        label: metric.label,
+        data: data.map(d => Math.round(d.avg * 10)/10),
+        backgroundColor: metric.color + 'CC',
+        borderColor: metric.color,
+        borderWidth: 1,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.parsed.y} ${metric.unit}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 11 }, autoSkip: false, maxRotation: 35 },
+          grid: { color: 'rgba(255,255,255,0.05)' }
+        },
+        y: {
+          ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 11 } },
+          grid: { color: 'rgba(255,255,255,0.08)' }
+        }
+      }
+    }
+  });
+}
+
+// ============ DONUT RINGS ============
+const dietMacros = {
+  med:   { carbs: 50, fat: 30, protein: 20, colors: ['#2E7D5E','#D4A853','#6ECFA3'] },
+  carn:  { fat: 70, protein: 30, carbs: 0, colors: ['#8B2E2E','#E88888','#2a0808'] },
+  vegan: { carbs: 60, fat: 25, protein: 15, colors: ['#4A7C3F','#8BC87E','#C0DD97'] },
+  keto:  { fat: 75, protein: 20, carbs: 5, colors: ['#2E4A7C','#7EA4E8','#B5D4F4'] }
+};
+
+function drawRing(id, data, colors, legendId) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  const labels = Object.keys(data);
+  const values = Object.values(data).filter(v => v > 0);
+  const filteredLabels = labels.filter((_,i) => Object.values(data)[i] > 0);
+  new Chart(canvas, {
+    type: 'doughnut',
+    data: {
+      labels: filteredLabels,
+      datasets: [{
+        data: values,
+        backgroundColor: colors,
+        borderWidth: 0,
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: false,
+      cutout: '65%',
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.label}: ${c.parsed}%` } } }
+    }
+  });
+  const legend = document.getElementById(legendId);
+  if (legend) {
+    filteredLabels.forEach((lbl, i) => {
+      const row = document.createElement('div');
+      row.className = 'legend-row';
+      row.innerHTML = `<div class="legend-left"><div class="legend-dot" style="background:${colors[i]}"></div><span style="color:rgba(255,255,255,0.7)">${lbl.charAt(0).toUpperCase()+lbl.slice(1)}</span></div><span class="legend-pct" style="color:#fff">${values[i]}%</span>`;
+      legend.appendChild(row);
+    });
+  }
+}
+
+// ============ DIET NAV ============
+function scrollToPanel(id) {
+  document.getElementById('panel-' + id).scrollIntoView({ behavior: 'smooth' });
+}
+
+function updateDietNav() {
+  const panels = ['med','carn','vegan','keto'];
+  const navBtns = document.querySelectorAll('.diet-nav-btn');
+  panels.forEach((id, i) => {
+    const el = document.getElementById('panel-' + id);
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= 100 && rect.bottom > 100) {
+      navBtns.forEach(b => b.classList.remove('active'));
+      navBtns[i].classList.add('active');
+    }
+  });
+}
+
+// ============ MACRO SLIDERS ============
+function clampMacros(changed) {
+  let p = +document.getElementById('protSlider').value;
+  let c = +document.getElementById('carbSlider').value;
+  let f = +document.getElementById('fatSlider').value;
+  const total = p + c + f;
+  if (total !== 100) {
+    const diff = total - 100;
+    if (changed === 'prot') { const adj = diff/2; c = Math.max(5, c - adj); f = Math.max(5, 100-p-c); }
+    else if (changed === 'carb') { const adj = diff/2; p = Math.max(10, p - adj); f = Math.max(5, 100-p-c); }
+    else { const adj = diff/2; p = Math.max(10, p - adj); c = Math.max(5, 100-p-f); }
+    document.getElementById('protSlider').value = Math.round(p);
+    document.getElementById('carbSlider').value = Math.round(c);
+    document.getElementById('fatSlider').value = Math.round(f);
+  }
+  updateMacroDisplay();
+}
+
+function updateMacroDisplay() {
+  const cal = +document.getElementById('calSlider').value;
+  const p = +document.getElementById('protSlider').value;
+  const c = +document.getElementById('carbSlider').value;
+  const f = +document.getElementById('fatSlider').value;
+  document.getElementById('calVal').textContent = cal;
+  document.getElementById('protVal').textContent = p;
+  document.getElementById('carbVal').textContent = c;
+  document.getElementById('fatVal').textContent = f;
+  document.getElementById('protPct').textContent = p + '%';
+  document.getElementById('carbPct').textContent = c + '%';
+  document.getElementById('fatPct').textContent = f + '%';
+  document.getElementById('protG').textContent = Math.round(cal * p / 100 / 4) + 'g';
+  document.getElementById('carbG').textContent = Math.round(cal * c / 100 / 4) + 'g';
+  document.getElementById('fatG').textContent = Math.round(cal * f / 100 / 9) + 'g';
+}
+
+document.getElementById('calSlider').addEventListener('input', updateMacroDisplay);
+document.getElementById('protSlider').addEventListener('input', () => clampMacros('prot'));
+document.getElementById('carbSlider').addEventListener('input', () => clampMacros('carb'));
+document.getElementById('fatSlider').addEventListener('input', () => clampMacros('fat'));
+
+// ============ MEAL GENERATOR ============
+const MEAL_TEMPLATES = [
+  { prefix: 'Breakfast Bowl', items: 2 },
+  { prefix: 'Midday Plate', items: 2 },
+  { prefix: 'Evening Dish', items: 2 }
+];
+
+const MEAL_NAMES = [
+  'Morning Harvest Bowl', 'Sunrise Energy Plate', 'Bright Start Medley',
+  'Noon Nourish Bowl', 'Midday Power Plate', 'Afternoon Refuel',
+  'Golden Hour Bowl', 'Evening Comfort Plate', 'Dusk Restore Medley',
+  'Wholesome Fusion Bowl', 'Balanced Macro Plate', 'Seasonal Vitality Bowl'
+];
+
+function scoreFoodForMeal(food, calTarget, protPct, carbPct, fatPct) {
+  const totalCals = food.calories;
+  if (totalCals < 20) return 0;
+  const foodProtPct = (food.protein * 4 / totalCals) * 100;
+  const foodCarbPct = (food.carbs * 4 / totalCals) * 100;
+  const foodFatPct = (food.fat * 9 / totalCals) * 100;
+  const diff = Math.abs(foodProtPct - protPct) + Math.abs(foodCarbPct - carbPct) + Math.abs(foodFatPct - fatPct);
+  return Math.max(0, 100 - diff);
+}
+
+function generateMeals() {
+  const cal = +document.getElementById('calSlider').value;
+  const protPct = +document.getElementById('protSlider').value;
+  const carbPct = +document.getElementById('carbSlider').value;
+  const fatPct = +document.getElementById('fatSlider').value;
+  const perMeal = cal / 3;
+
+  const scored = FOODS.map(f => ({
+    ...f,
+    score: scoreFoodForMeal(f, perMeal, protPct, carbPct, fatPct)
+  })).filter(f => f.score > 10 && f.calories > 15 && f.calories < 600);
+
+  scored.sort((a,b) => b.score - a.score);
+
+  const grid = document.getElementById('mealsGrid');
+  const noRes = document.getElementById('noResults');
+  grid.innerHTML = '';
+
+  if (scored.length < 3) {
+    noRes.style.display = 'block';
+    return;
+  }
+  noRes.style.display = 'none';
+
+  const used = new Set();
+  const meals = [];
+
+  for (let m = 0; m < 3; m++) {
+    const available = scored.filter(f => !used.has(f.food_name));
+    if (available.length < 2) break;
+    // pick top 20, then random from that pool
+    const pool = available.slice(0, Math.min(20, available.length));
+    const primary = pool[Math.floor(Math.random() * Math.min(8, pool.length))];
+    used.add(primary.food_name);
+    const secondary = available.filter(f => !used.has(f.food_name))[Math.floor(Math.random() * 5)] || available[1];
+    if (secondary) used.add(secondary.food_name);
+
+    const mealCals = primary.calories + (secondary ? secondary.calories : 0);
+    const mealProt = primary.protein + (secondary ? secondary.protein : 0);
+    const mealCarbs = primary.carbs + (secondary ? secondary.carbs : 0);
+    const mealFat = primary.fat + (secondary ? secondary.fat : 0);
+    const mealVitC = primary.vitamin_c + (secondary ? secondary.vitamin_c : 0);
+    const mealIron = primary.iron + (secondary ? secondary.iron : 0);
+
+    const name = MEAL_NAMES[m * 4 + Math.floor(Math.random() * 4)];
+    meals.push({ name, primary, secondary, mealCals, mealProt, mealCarbs, mealFat, mealVitC, mealIron });
+  }
+
+  const labels = ['Breakfast', 'Lunch', 'Dinner'];
+  meals.forEach((meal, i) => {
+    const card = document.createElement('div');
+    card.className = 'meal-card';
+    card.innerHTML = `
+      <div class="meal-card-label">${labels[i]}</div>
+      <h3>${meal.name}</h3>
+      <div class="meal-nutrients">
+        <div class="nutrient-pill"><span class="n-label">Calories</span><span class="n-val">${Math.round(meal.mealCals)} kcal</span></div>
+        <div class="nutrient-pill"><span class="n-label">Protein</span><span class="n-val">${meal.mealProt.toFixed(1)}g</span></div>
+        <div class="nutrient-pill"><span class="n-label">Carbs</span><span class="n-val">${meal.mealCarbs.toFixed(1)}g</span></div>
+        <div class="nutrient-pill"><span class="n-label">Fat</span><span class="n-val">${meal.mealFat.toFixed(1)}g</span></div>
+        <div class="nutrient-pill"><span class="n-label">Vitamin C</span><span class="n-val">${meal.mealVitC.toFixed(1)}mg</span></div>
+        <div class="nutrient-pill"><span class="n-label">Iron</span><span class="n-val">${meal.mealIron.toFixed(2)}mg</span></div>
+      </div>
+      <div class="meal-ingredients">
+        <strong>From dataset</strong>
+        ${meal.primary.food_name}${meal.secondary ? ' · ' + meal.secondary.food_name : ''}
+        <br><span style="font-size:0.78rem;color:#bbb;">Categories: ${meal.primary.category}${meal.secondary ? ', ' + meal.secondary.category : ''}</span>
+      </div>
+    `;
+    grid.appendChild(card);
+    setTimeout(() => card.classList.add('visible'), i * 120 + 50);
+  });
+}
+
+// ============ SCROLL ANIMATIONS ============
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+window.addEventListener('scroll', updateDietNav);
+
+// ============ INIT ============
+buildChartTabs();
+updateMainChart(metrics[0]);
+updateMacroDisplay();
+buildChampions();
+
+// Draw rings after a tick so Chart.js is ready
+setTimeout(() => {
+  const dm = dietMacros;
+  drawRing('ring-med',   { carbs: dm.med.carbs, fat: dm.med.fat, protein: dm.med.protein }, dm.med.colors, 'legend-med');
+  drawRing('ring-carn',  { fat: dm.carn.fat, protein: dm.carn.protein }, dm.carn.colors.slice(0,2), 'legend-carn');
+  drawRing('ring-vegan', { carbs: dm.vegan.carbs, fat: dm.vegan.fat, protein: dm.vegan.protein }, dm.vegan.colors, 'legend-vegan');
+  drawRing('ring-keto',  { fat: dm.keto.fat, protein: dm.keto.protein, carbs: dm.keto.carbs }, dm.keto.colors, 'legend-keto');
+}, 200);
+
+// ============ BUILD YOUR PLATE ============
+const PLATE_CATEGORIES = [...new Set(FOODS.map(f => f.category))].sort();
+const plateItems = []; // { food, id }
+let plateIdCounter = 0;
+let activeFilter = null;
+
+function initPlateBuilder() {
+  // Build category filter chips (top 8 by count)
+  const catCounts = {};
+  FOODS.forEach(f => catCounts[f.category] = (catCounts[f.category]||0)+1);
+  const topCats = Object.entries(catCounts).sort((a,b)=>b[1]-a[1]).slice(0,8).map(e=>e[0]);
+
+  const filterRow = document.getElementById('pbFilters');
+  topCats.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'pb-filter-btn';
+    btn.textContent = cat;
+    btn.onclick = () => {
+      if (activeFilter === cat) {
+        activeFilter = null;
+        btn.classList.remove('active');
+        renderResults('');
+      } else {
+        activeFilter = cat;
+        document.querySelectorAll('.pb-filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderResults('', cat);
+      }
+    };
+    filterRow.appendChild(btn);
+  });
+
+  document.getElementById('pbSearch').addEventListener('input', e => {
+    activeFilter = null;
+    document.querySelectorAll('.pb-filter-btn').forEach(b => b.classList.remove('active'));
+    renderResults(e.target.value.trim());
+  });
+}
+
+function renderResults(query, catFilter) {
+  const container = document.getElementById('pbResults');
+  let results = FOODS;
+
+  if (catFilter) {
+    results = results.filter(f => f.category === catFilter);
+  } else if (query.length > 0) {
+    const q = query.toLowerCase();
+    results = results.filter(f =>
+      f.food_name.toLowerCase().includes(q) ||
+      f.category.toLowerCase().includes(q)
+    ).slice(0, 30);
+  } else {
+    container.innerHTML = '<div class="pb-hint">Start typing to search, or browse by category above</div>';
+    return;
+  }
+
+  if (results.length === 0) {
+    container.innerHTML = '<div class="pb-hint">No foods found. Try a different search.</div>';
+    return;
+  }
+
+  container.innerHTML = '';
+  results.forEach(food => {
+    const alreadyAdded = plateItems.some(p => p.food.food_name === food.food_name);
+    const row = document.createElement('div');
+    row.className = 'pb-result-item' + (alreadyAdded ? ' already-added' : '');
+    row.innerHTML = `
+      <div>
+        <div class="pb-result-name">${food.food_name}</div>
+        <div class="pb-result-cat">${food.category}</div>
+      </div>
+      <div class="pb-result-cal">${Math.round(food.calories)} kcal</div>
+      <div class="pb-result-add">${alreadyAdded ? '✓' : '+'}</div>
+    `;
+    if (!alreadyAdded) {
+      row.onclick = () => addToPlate(food);
+    }
+    container.appendChild(row);
+  });
+}
+
+function addToPlate(food) {
+  const id = ++plateIdCounter;
+  plateItems.push({ food, id });
+
+  const plate = document.getElementById('pbPlate');
+  const empty = document.getElementById('pbEmpty');
+  const itemsEl = document.getElementById('pbItems');
+  const wrap = document.querySelector('.pb-plate-wrap');
+
+  empty.style.display = 'none';
+  wrap.classList.add('has-items');
+
+  const chip = document.createElement('div');
+  chip.className = 'pb-item-chip';
+  chip.dataset.id = id;
+  chip.innerHTML = `
+    <span class="chip-name">${food.food_name}</span>
+    <span class="chip-cal">${Math.round(food.calories)}k</span>
+    <span class="chip-x">✕</span>
+  `;
+  chip.onclick = () => removeFromPlate(id);
+  itemsEl.appendChild(chip);
+
+  updateTotals();
+
+  // Refresh search results to mark as added
+  const query = document.getElementById('pbSearch').value.trim();
+  if (query || activeFilter) renderResults(query, activeFilter);
+}
+
+function removeFromPlate(id) {
+  const idx = plateItems.findIndex(p => p.id === id);
+  if (idx === -1) return;
+  plateItems.splice(idx, 1);
+
+  const chip = document.querySelector(`.pb-item-chip[data-id="${id}"]`);
+  if (chip) {
+    chip.style.transition = 'opacity 0.2s, transform 0.2s';
+    chip.style.opacity = '0';
+    chip.style.transform = 'scale(0.8)';
+    setTimeout(() => chip.remove(), 200);
+  }
+
+  if (plateItems.length === 0) {
+    document.getElementById('pbEmpty').style.display = '';
+    document.querySelector('.pb-plate-wrap').classList.remove('has-items');
+  }
+
+  updateTotals();
+  const query = document.getElementById('pbSearch').value.trim();
+  if (query || activeFilter) renderResults(query, activeFilter);
+}
+
+function clearPlate() {
+  plateItems.length = 0;
+  document.getElementById('pbItems').innerHTML = '';
+  document.getElementById('pbEmpty').style.display = '';
+  document.querySelector('.pb-plate-wrap').classList.remove('has-items');
+  updateTotals();
+  const query = document.getElementById('pbSearch').value.trim();
+  if (query || activeFilter) renderResults(query, activeFilter);
+}
+
+function updateTotals() {
+  const totals = plateItems.reduce((acc, p) => ({
+    cal:  acc.cal  + p.food.calories,
+    prot: acc.prot + p.food.protein,
+    carb: acc.carb + p.food.carbs,
+    fat:  acc.fat  + p.food.fat,
+    iron: acc.iron + p.food.iron,
+    vitc: acc.vitc + p.food.vitamin_c,
+  }), { cal:0, prot:0, carb:0, fat:0, iron:0, vitc:0 });
+
+  function setAndBump(id, val) {
+    const el = document.getElementById(id);
+    el.textContent = val;
+    el.classList.remove('bump');
+    void el.offsetWidth;
+    el.classList.add('bump');
+  }
+
+  setAndBump('tv-cal',   Math.round(totals.cal));
+  setAndBump('tv-prot',  totals.prot.toFixed(1));
+  setAndBump('tv-carb',  totals.carb.toFixed(1));
+  setAndBump('tv-fat',   totals.fat.toFixed(1));
+  document.getElementById('tv-iron').textContent = totals.iron.toFixed(2) + ' mg';
+  document.getElementById('tv-vitc').textContent = totals.vitc.toFixed(1) + ' mg';
+  document.getElementById('tv-count').textContent = plateItems.length;
+
+  // Macro bar
+  const calFromProt = totals.prot * 4;
+  const calFromCarb = totals.carb * 4;
+  const calFromFat  = totals.fat  * 9;
+  const totalMacroCal = calFromProt + calFromCarb + calFromFat || 1;
+  document.getElementById('barProt').style.width = (calFromProt / totalMacroCal * 100).toFixed(1) + '%';
+  document.getElementById('barCarb').style.width = (calFromCarb / totalMacroCal * 100).toFixed(1) + '%';
+  document.getElementById('barFat').style.width  = (calFromFat  / totalMacroCal * 100).toFixed(1) + '%';
+}
+
+initPlateBuilder();
+</script>
+</body>
+</html>
